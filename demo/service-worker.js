@@ -27,7 +27,7 @@ const updatedOn = new Date()
 const stateDatabaseName = "system";
 const stateStoreName = "state";
 
-let organization_id = "";
+let organizationId = "";
 let storage = true;
 
 const queryString = self.location.search;
@@ -228,8 +228,8 @@ self.addEventListener("fetch", async (e) => {
                         const networkResponse = await fetch(sessionRequest);
                         if (!canUseAssetCache(networkResponse)) return networkResponse;
 
-                        if (!organization_id)
-                            organization_id =
+                        if (!organizationId)
+                            organizationId =
                                 networkResponse.headers.get("organization");
 
                         let storageHeader =
@@ -325,7 +325,7 @@ self.addEventListener("message", function (event) {
     } else if (event.data.action === "getOrganization")
         event.source.postMessage({
             action: "getOrganization",
-            organization_id
+            organizationId
         });
     else if (event.data.action === "checkCache") {
         event.source.postMessage({
