@@ -30,6 +30,9 @@
   },
   "homepage": "https://CoCreateJS.com/docs/service-worker",
   "main": "./src/index.js",
+  "dependencies": {
+    "@cocreate/notification": "^2.0.3"
+  },
   "devDependencies": {
     "@cocreate/webpack": "^2.0.0"
   },

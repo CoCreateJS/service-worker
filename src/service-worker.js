@@ -1,3 +1,5 @@
+import { installNotificationWorker } from "@cocreate/notification/service-worker";
+
 /********************************************************************************
  * Copyright (C) 2023 CoCreate and Contributors.
  *
@@ -336,55 +338,7 @@ self.addEventListener("message", function (event) {
     }
 });
 
-self.addEventListener("push", (event) => {
-    const pushData = event.data.json(); // Assuming the push payload is JSON data
-
-    // Process the push notification data as needed
-    const { socketUrl, _id } = pushData;
-
-    // Establish a WebSocket connection
-    const socket = new WebSocket(socketUrl);
-
-    // Handle WebSocket events
-    socket.addEventListener("open", () => {
-        // The WebSocket connection is open, send the message to the server
-        socket.send(
-            JSON.stringify({
-                execute: "db.object.read",
-                array: "files",
-                object: { _id },
-                uuid: ""
-            })
-        );
-    });
-
-    socket.addEventListener("message", (event) => {
-        // Handle messages received from the server over the WebSocket
-        const serverData = JSON.parse(event.data);
-        if (serverData.uuid === uuid) {
-            // TODO: add file to cache and close socket
-        }
-    });
-
-    socket.addEventListener("close", () => {
-        // Handle the WebSocket connection being closed
-        console.log("WebSocket connection closed.");
-    });
-
-    socket.addEventListener("error", (error) => {
-        // Handle WebSocket errors
-        console.error("WebSocket error:", error);
-    });
-
-    // Ensure that the service worker stays active until the WebSocket connection is closed
-    event.waitUntil(
-        new Promise((resolve) => {
-            socket.addEventListener("close", () => {
-                resolve();
-            });
-        })
-    );
-});
+installNotificationWorker(self);
 
 let returnedFromCache = {};
 let fetchTimeout = null;

@@ -6,6 +6,7 @@ const { FileUploader } = require("@cocreate/webpack");
 module.exports = async (env, argv) => {
 	const isProduction = argv && argv.mode === "production";
 	const config = {
+		name: "registration",
 		entry: {
 			"CoCreate-service-worker": "./src/index.js"
 		},
@@ -61,5 +62,15 @@ module.exports = async (env, argv) => {
 			hints: isProduction ? "warning" : false
 		}
 	};
-	return config;
+	return [config, {
+        name: "worker",
+        dependencies: ["registration"],
+        target: "webworker",
+        mode: config.mode,
+        entry: "./src/service-worker.js",
+        output: {
+            path: config.output.path,
+            filename: "service-worker.js"
+        }
+    }];
 };
