@@ -350,7 +350,7 @@ self.addEventListener("push", (event) => {
         // The WebSocket connection is open, send the message to the server
         socket.send(
             JSON.stringify({
-                method: "db.object.read",
+                execute: "db.object.read",
                 array: "files",
                 object: { _id },
                 uuid: ""
