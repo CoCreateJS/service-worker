@@ -34,7 +34,7 @@
     "@cocreate/notification": "^2.0.3"
   },
   "devDependencies": {
-    "@cocreate/webpack": "^2.0.0"
+    "@cocreate/webpack": "^2.0.2"
   },
   "allowScripts": {
     "@cocreate/webpack@1.9.0": true
