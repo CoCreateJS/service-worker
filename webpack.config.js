@@ -67,7 +67,7 @@ module.exports = async (env, argv) => {
         dependencies: ["registration"],
         target: "webworker",
         mode: config.mode,
-        entry: "./src/service-worker.js",
+        entry: "./src/application-service-worker.js",
         output: {
             path: config.output.path,
             filename: "service-worker.js"

@@ -1,92 +1,13 @@
-const registrations = new Map();
+import serviceWorker from "./client.js";
 
-function getStorageValue(key) {
-	try {
-		return window.localStorage.getItem(key);
-	} catch {
-		return null;
-	}
-}
-
-function setStorageValue(key, value) {
-	try {
-		window.localStorage.setItem(key, value);
-	} catch {
-		// Service worker registration can still proceed without local storage.
-	}
-}
-
-function getWorkerUrl(workerPath) {
-	if (window.top !== window.self) return null;
-
-	if (
-		window.location.protocol !== "http:" &&
-		window.location.protocol !== "https:"
-	) {
-		return null;
-	}
-
-	const config = window.CoCreateConfig || {};
-	const path =
-		workerPath ||
-		config.serviceWorker ||
-		getStorageValue("serviceWorker") ||
-		"/service-worker.js";
-	const cache = config.cache || getStorageValue("cache") || "false";
-
-	setStorageValue("serviceWorker", path);
-	setStorageValue("cache", cache);
-
-	const url = new URL(path, window.location.href);
-	url.searchParams.set("cache", cache);
-	return url.href;
-}
-
-/**
- *
- * @public
- * @environment client
- */
-async function register(workerPath) {
+async function registerApplicationWorker() {
 	if (!("serviceWorker" in navigator)) return null;
-
-	const url = getWorkerUrl(workerPath);
-	if (!url) return null;
-	if (registrations.has(url)) return registrations.get(url);
-
-	const promise = navigator.serviceWorker.register(url).catch((error) => {
-		registrations.delete(url);
-		throw error;
-	});
-	registrations.set(url, promise);
-	return promise;
+	if (document.readyState !== "complete") await new Promise(resolve => window.addEventListener("load", resolve, { once: true }));
+	const config = window.CoCreateConfig || {};
+	const path = new URL(config.serviceWorker || "/service-worker.js", window.location.href);
+	path.searchParams.set("cache", config.cache || "false");
+	return serviceWorker.register({ name: "application", path: path.href, scope: "/", type: "classic" });
 }
 
-/**
- *
- * @public
- * @environment client
- */
-function init() {
-	if (!("serviceWorker" in navigator)) return Promise.resolve(null);
-	if (document.readyState === "complete") return register();
-
-	return new Promise((resolve, reject) => {
-		window.addEventListener(
-			"load",
-			() => register().then(resolve, reject),
-			{ once: true }
-		);
-	});
-}
-
-init().catch((error) => console.error("Service worker registration failed", error));
-
-export default { init, register };
-
-/**
- * Service worker registration and lifecycle support for CoCreate.
- *
- * @module service-worker
- * @environment client
- */
+registerApplicationWorker().catch(error => console.error("Service worker registration failed", error));
+export default serviceWorker;

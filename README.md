@@ -1,26 +1,68 @@
 # CoCreate Service Worker
 
-Service worker registration and lifecycle support for CoCreate. Importing the component registers the configured worker after the page loads. It does not require a DOM attribute or action.
+Reusable service worker registration and message communication for CoCreate. The browser's native service worker registration list is the source of truth. Module names map to scopes deterministically: `notification` uses `/notification/`, while the existing `application` worker uses `/`.
 
-## Install
+## Register and discover in a browser
 
-```sh
-yarn add @cocreate/service-worker
+```js
+import serviceWorker from "@cocreate/service-worker";
+
+const registration = await serviceWorker.register({
+  name: "notification",
+  path: "/dist/notification-sw.js",
+  scope: "/notification/",
+  type: "module"
+});
+
+const sameRegistration = await serviceWorker.get("notification");
+await serviceWorker.unregister("notification");
 ```
 
-## Configure
+Names are application level identifiers. Paths must be same-origin HTTP(S), and a supplied scope must match the deterministic name-to-scope convention. Native service worker scope rules still apply, including the script's maximum allowed scope. Browser security and top-level browsing context checks are applied before registration. Concurrent calls for the same name share a temporary pending promise, which is removed on success or failure. `get(name)` searches `navigator.serviceWorker.getRegistrations()` on demand, so lookup works across reloads and tabs without module initialization or a parallel persistent registry. `unregister(name)` uses the same discovery path.
 
-The default worker path is `/service-worker.js`. Override it through `window.CoCreateConfig` before the CoCreate bundle loads:
+Existing registrations remain discoverable as long as their native scope follows the name convention. The component does not create or modify IndexedDB stores.
 
-```html
-<script>
-	window.CoCreateConfig = {
-		serviceWorker: "/service-worker.js",
-		cache: "false"
-	};
-</script>
+## Browser and worker messages
+
+```js
+// Browser: requests the named worker and awaits its result.
+const result = await serviceWorker.send("notification", {
+  execute: "notification.refresh",
+  object: { force: true }
+}, { timeout: 5000 });
+
+serviceWorker.on("notification.changed", async data => {
+  // Update the application UI.
+});
 ```
 
-Serve the built `dist/service-worker.js` at the configured path on the application's origin. The default worker composes CoCreate's notification handlers. To maintain an application-specific worker, start from [`src/service-worker.js`](src/service-worker.js) or import `installNotificationWorker` from `@cocreate/notification/service-worker` in your own worker build. The browser registration module registers the resulting worker script.
+In a worker bundle, import the worker-specific entry:
 
-See [`demo/index.html`](demo/index.html) and [the documentation](docs/index.html).
+```js
+import serviceWorker from "@cocreate/service-worker/service-worker";
+
+serviceWorker.on("notification.refresh", async data => {
+  return { success: true };
+});
+
+// Send to a browser client by its native Client.id.
+await serviceWorker.send(clientId, {
+  execute: "notification.changed",
+  object: { unread: 3 }
+});
+
+// Broadcast a request to all connected window clients.
+await serviceWorker.broadcast({ execute: "notification.changed", object: {} });
+
+// Requests to another named worker are routed through an open browser client.
+const cached = await serviceWorker.send("cache", {
+  execute: "cache.read",
+  object: { key: "home" }
+});
+```
+
+The protocol uses `execute`, `object`, a unique request ID, and a correlated response. Handlers may be asynchronous; thrown errors reject the caller. Requests time out after 10 seconds by default; pass `{ timeout }` to change that. `on()` returns an unsubscribe function, and `off(name, handler)` removes a specific listener (`off(name)` removes all listeners for the event). Worker-to-worker messages route through an open browser client because service worker globals do not expose a service worker container for looking up other registrations. The client resolves the destination from the native registration list and relays the request and response.
+
+## Application worker
+
+The built CoCreate browser bundle (`CoCreate-service-worker`) registers the application worker after page load, using the existing `CoCreateConfig.serviceWorker` path and cache setting. This app-specific setup lives in `src/index.js`; importing `@cocreate/service-worker` gives the reusable API without registering an application worker. The app worker's logical name is `application` and its scope remains `/`. Independently lazy-loaded modules call `register()` with their own name and script during initialization. The worker script itself remains independently built and owns its fetch, install, activate and other lifecycle events.

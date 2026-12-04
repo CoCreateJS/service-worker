@@ -1,7 +1,7 @@
 {
   "name": "@cocreate/service-worker",
   "version": "2.0.0",
-  "description": "Service worker registration and lifecycle support for CoCreate.",
+  "description": "Reusable service worker registration and bidirectional communication for CoCreate.",
   "keywords": [
     "service-worker",
     "offline",
@@ -29,7 +29,7 @@
     "url": "https://github.com/CoCreateJS/service-worker/issues"
   },
   "homepage": "https://CoCreateJS.com/docs/service-worker",
-  "main": "./src/index.js",
+  "main": "./src/client.js",
   "dependencies": {
     "@cocreate/notification": "^2.0.3"
   },
@@ -38,5 +38,10 @@
   },
   "allowScripts": {
     "@cocreate/webpack@1.9.0": true
+  },
+  "exports": {
+    ".": "./src/client.js",
+    "./service-worker": "./src/service-worker.js",
+    "./core": "./src/core.js"
   }
 }

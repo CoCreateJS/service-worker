@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 
 test("only registers from the top-level HTTP(S) page", async () => {
@@ -13,10 +12,13 @@ test("only registers from the top-level HTTP(S) page", async () => {
 		"document"
 	);
 	let registerCalls = 0;
+	const nativeRegistrations = [];
 	const iframeWindow = {
 		location: {
 			href: "about:srcdoc",
-			protocol: "about:"
+			protocol: "about:",
+			origin: "null",
+			hostname: ""
 		}
 	};
 	iframeWindow.self = iframeWindow;
@@ -24,7 +26,8 @@ test("only registers from the top-level HTTP(S) page", async () => {
 		location: {
 			href: "https://app.example/",
 			protocol: "https:",
-			origin: "https://app.example"
+			origin: "https://app.example",
+			hostname: "app.example"
 		}
 	};
 
@@ -37,9 +40,18 @@ test("only registers from the top-level HTTP(S) page", async () => {
 			configurable: true,
 			value: {
 				serviceWorker: {
-					register() {
+					register(scriptURL, options) {
 						registerCalls += 1;
-						return Promise.resolve({});
+						const registration = {
+							scope: new URL(options.scope, iframeWindow.location.origin).href,
+							active: { scriptURL, state: "activated" },
+							unregister: async () => { nativeRegistrations.splice(nativeRegistrations.indexOf(registration), 1); return true; }
+						};
+						nativeRegistrations.push(registration);
+						return Promise.resolve(registration);
+				},
+				getRegistrations() {
+						return Promise.resolve(nativeRegistrations);
 					}
 				}
 			}
@@ -51,27 +63,28 @@ test("only registers from the top-level HTTP(S) page", async () => {
 	});
 
 	try {
-		const source = await readFile(
-			new URL("../src/index.js", import.meta.url),
-			"utf8"
-		);
 		const { default: serviceWorker } = await import(
-			`data:text/javascript,${encodeURIComponent(source)}`
+			`../src/client.js?test=${Date.now()}`
 		);
 
-		assert.equal(await serviceWorker.init(), null);
+		assert.equal(await serviceWorker.init({ name: "application", path: "/service-worker.js", scope: "/" }), null);
 		assert.equal(registerCalls, 0);
 
 		iframeWindow.location = {
 			href: "https://app.example/builder/",
-			protocol: "https:"
+			protocol: "https:",
+			origin: "https://app.example",
+			hostname: "app.example"
 		};
-		assert.equal(await serviceWorker.init(), null);
+		assert.equal(await serviceWorker.init({ name: "application", path: "/service-worker.js", scope: "/" }), null);
 		assert.equal(registerCalls, 0);
 
 		iframeWindow.top = iframeWindow.self;
-		assert.notEqual(await serviceWorker.init(), null);
+		assert.notEqual(await serviceWorker.init({ name: "application", path: "/service-worker.js", scope: "/" }), null);
 		assert.equal(registerCalls, 1);
+		assert.equal(await serviceWorker.get("application"), nativeRegistrations[0]);
+		assert.equal(await serviceWorker.unregister("application"), true);
+		assert.equal(nativeRegistrations.length, 0);
 	} finally {
 		for (const [key, descriptor] of [
 			["window", originalWindow],
