@@ -1,3 +1,28 @@
+# [3.0.0](https://github.com/CoCreateJS/service-worker/compare/v2.0.0...v3.0.0) (2026-12-04)
+
+
+* feat!: use camelCase identity fields ([dbffb0d](https://github.com/CoCreateJS/service-worker/commit/dbffb0d85e1517aa18e7c7b3ce9ba3753f59b475))
+
+
+### Bug Fixes
+
+* align CRUD methods with DB namespace ([a9f11c8](https://github.com/CoCreateJS/service-worker/commit/a9f11c8d18e4d05cfd0df6d3f74673c99d555796))
+* checkpoint CoCreateDB storage and module updates ([405e3c5](https://github.com/CoCreateJS/service-worker/commit/405e3c5a226f644781c20a77c24dd16b45c2bc10))
+* skip service worker registration in frames and unsupported contexts ([21cfcd7](https://github.com/CoCreateJS/service-worker/commit/21cfcd75d4a7f9b823f135ec79a63d6b464b3cd8))
+* standardize execute database payloads ([dc0c00d](https://github.com/CoCreateJS/service-worker/commit/dc0c00d48c0f9a9c693a71a9c67784f01dfd7a83))
+* upgrade CoCreate dependencies to v2 ([b16deef](https://github.com/CoCreateJS/service-worker/commit/b16deefae48846c39be9a6688552929a42fc216f))
+
+
+### Features
+
+* **service-worker:** add shared client composition ([45c812d](https://github.com/CoCreateJS/service-worker/commit/45c812d53b34f1462a96d7ce4848d9003b78d992))
+* **service-worker:** compose notification handlers ([dd6020c](https://github.com/CoCreateJS/service-worker/commit/dd6020c8abc4a5a3424c6fb1ce8781498a7411d2))
+
+
+### BREAKING CHANGES
+
+* Replace organization_id and user_id contracts with organizationId and userId.
+
 # [2.0.0](https://github.com/CoCreateJS/service-worker/compare/v1.0.0...v2.0.0) (2026-11-02)
 
 
