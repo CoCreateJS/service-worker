@@ -44,10 +44,10 @@ async function register(config) {
 		const existing = await get(descriptor.name);
 		if (existing) {
 			const workers = [existing.active, existing.waiting, existing.installing].filter(Boolean);
-			if (workers.length && !workers.some(worker => worker.scriptURL === descriptor.path)) {
+			if (workers.some(worker => worker.scriptURL === descriptor.path)) return existing;
+			if (workers.length && descriptor.name !== "application") {
 				throw new Error(`A different service worker already owns scope ${descriptor.scope}`);
 			}
-			if (workers.length) return existing;
 		}
 		return navigator.serviceWorker.register(descriptor.path, descriptor.options);
 	})().finally(() => pendingRegistrations.delete(descriptor.name));

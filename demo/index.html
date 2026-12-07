@@ -8,13 +8,13 @@
 <body>
     <main>
         <h1>Service Worker demo</h1>
-        <p>The component registers the worker after the page loads. This demo configures a local worker path.</p>
+        <p>The component registers the default root application worker after the page loads.</p>
 
 
         <p>The worker script must be served from the same origin as this page.</p>
     </main>
     <script>
-        window.CoCreateConfig = { serviceWorker: "./service-worker.js", cache: "false" };
+        window.CoCreateConfig = { cache: "false" };
     </script>
     <script src="../dist/CoCreate-service-worker.js"></script>
 </body>

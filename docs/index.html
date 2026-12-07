@@ -9,9 +9,8 @@
 <body>
 	<main>
 		<h1>CoCreate Service Worker</h1>
-		<p>Importing the component registers the configured service worker after page load. No DOM selector is required.</p>
-		<p>By default it registers <code>/service-worker.js</code>. Set <code>window.CoCreateConfig.serviceWorker</code> before loading CoCreate to choose another same-origin worker script.</p>
-		<p>See the demo for an explicit worker path and cache setting.</p>
+		<p>Importing <code>@cocreate/service-worker/register</code> registers <code>/service-worker.js</code> after page load. No DOM selector is required.</p>
+		<p>The application worker path is fixed at <code>/service-worker.js</code>. If an older application registration uses a different script path, the browser is asked to update it at the same root scope.</p>
 	</main>
 </body>
 </html>

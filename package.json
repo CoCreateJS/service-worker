@@ -41,6 +41,7 @@
   },
   "exports": {
     ".": "./src/client.js",
+    "./register": "./src/index.js",
     "./service-worker": "./src/service-worker.js",
     "./core": "./src/core.js"
   }
