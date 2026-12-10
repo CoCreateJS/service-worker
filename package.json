@@ -31,10 +31,10 @@
   "homepage": "https://CoCreateJS.com/docs/service-worker",
   "main": "./src/client.js",
   "dependencies": {
-    "@cocreate/notification": "^3.0.0"
+    "@cocreate/notification": "^3.0.1"
   },
   "devDependencies": {
-    "@cocreate/webpack": "^3.0.0"
+    "@cocreate/webpack": "^3.0.1"
   },
   "allowScripts": {
     "@cocreate/webpack@1.9.0": true
