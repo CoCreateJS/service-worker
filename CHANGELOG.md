@@ -1,3 +1,10 @@
+## [3.0.2](https://github.com/CoCreateJS/service-worker/compare/v3.0.1...v3.0.2) (2026-12-10)
+
+
+### Bug Fixes
+
+* update CoCreate dependency ranges ([edf0fa6](https://github.com/CoCreateJS/service-worker/commit/edf0fa6ac915eeb5a68da7e7749193bb165955aa))
+
 ## [3.0.1](https://github.com/CoCreateJS/service-worker/compare/v3.0.0...v3.0.1) (2026-12-10)
 
 
