@@ -1,3 +1,11 @@
+## [3.0.1](https://github.com/CoCreateJS/service-worker/compare/v3.0.0...v3.0.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* **service-worker:** use canonical application worker path ([68adaa0](https://github.com/CoCreateJS/service-worker/commit/68adaa08b34c3b6c758bdf5af0cce2c5c4af55dd))
+* update dependencies and release automation ([475a4a9](https://github.com/CoCreateJS/service-worker/commit/475a4a9be9cbf78dfc4a80c0b89b8d7e3d53e266))
+
 # [3.0.0](https://github.com/CoCreateJS/service-worker/compare/v2.0.0...v3.0.0) (2026-12-04)
 
 
