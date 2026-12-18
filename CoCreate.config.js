@@ -6,7 +6,6 @@ module.exports = {
         {
             array: "files",
             object: {
-                _id: "9fa876a466f976f29d437f2a",
                 name: "index.html",
                 path: "/docs/service-worker",
                 pathname: "/docs/service-worker/index.html",
