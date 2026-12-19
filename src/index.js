@@ -27,6 +27,13 @@ async function initialize() {
 		workers[name] = worker;
 	}
 
+	// Explicit activation enables the built-in worker only without custom declarations.
+	if (!Object.keys(workers).length && document.querySelector('[service-worker]:not(script):not([service-worker="false"])')) {
+		const path = new URL("/service-worker.js", window.location.href);
+		path.searchParams.set("cache", window.CoCreateConfig?.cache || "false");
+		workers.application = { name: "application", path: path.href, scope: "/", type: "classic" };
+	}
+
 	for (const name in workers) {
 		try {
 			await serviceWorker.register(workers[name]);
