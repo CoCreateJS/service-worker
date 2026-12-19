@@ -78,11 +78,13 @@ if (typeof window !== "undefined" && "serviceWorker" in navigator) {
 	listen(navigator.serviceWorker);
 	navigator.serviceWorker.addEventListener?.("message", event => {
 		const message = event.data;
-		if ((!message?._serviceWorkerTarget && !message?._serviceWorkerGet && !message?._serviceWorkerUnregister) || !event.ports?.[0]) return;
+		if ((!message?._serviceWorkerTarget && !message?._serviceWorkerGet && !message?._serviceWorkerUnregister && !message?._serviceWorkerProbe) || !event.ports?.[0]) return;
 		void (async () => {
 			try {
 				let result;
-				if (message._serviceWorkerUnregister) {
+				if (message._serviceWorkerProbe) {
+					result = true;
+				} else if (message._serviceWorkerUnregister) {
 					result = await unregister(message._serviceWorkerUnregister);
 				} else if (message._serviceWorkerGet) {
 					const registration = await get(message._serviceWorkerGet);
