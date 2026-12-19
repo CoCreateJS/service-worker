@@ -42,10 +42,7 @@ async function broadcast(message) {
 	return clients.length;
 }
 
-if (!self.__cocreateWorkerProtocol) {
-	self.__cocreateWorkerProtocol = true;
-	listen(self);
-}
+listen(self);
 
 const serviceWorker = { on, off, get, unregister, send, sendToClient, broadcast };
 export { on, off, get, unregister, send, sendToClient, broadcast };
