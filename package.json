@@ -29,7 +29,7 @@
     "url": "https://github.com/CoCreateJS/service-worker/issues"
   },
   "homepage": "https://CoCreateJS.com/docs/service-worker",
-  "main": "./src/client.js",
+  "main": "./src/index.js",
   "dependencies": {
     "@cocreate/notification": "^3.0.2"
   },
@@ -40,8 +40,7 @@
     "@cocreate/webpack@1.9.0": true
   },
   "exports": {
-    ".": "./src/client.js",
-    "./register": "./src/index.js",
+    ".": "./src/index.js",
     "./service-worker": "./src/service-worker.js",
     "./core": "./src/core.js"
   }
