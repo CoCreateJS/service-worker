@@ -4,7 +4,7 @@ let sequence = 0;
 
 function dispatch(message, source, ports = [], event) {
 	if (!message || typeof message !== "object") return false;
-	if (message._serviceWorkerTarget) return false;
+	if (message._serviceWorkerTarget || message._serviceWorkerGet || message._serviceWorkerUnregister || message._serviceWorkerProbe) return false;
 	if (message.responseTo && pending.has(message.responseTo)) {
 		const request = pending.get(message.responseTo);
 		pending.delete(message.responseTo);
