@@ -67,6 +67,7 @@ async function send(name, message, options) {
 }
 
 async function init(config) {
+	if (config === undefined) return initializeOnce();
 	if (!validateContext()) return null;
 	if (document.readyState !== "complete") await new Promise(resolve => window.addEventListener("load", resolve, { once: true }));
 	if (!config) throw new TypeError("init() requires a service worker configuration");
@@ -147,7 +148,15 @@ async function initialize() {
 	}
 }
 
-initialize().catch(error => console.error("Service worker initialization failed", error));
+let initialization;
+function initializeOnce() {
+	return initialization ??= initialize().then(() => serviceWorker).catch(error => {
+		initialization = undefined;
+		throw error;
+	});
+}
+
+initializeOnce().catch(error => console.error("Service worker initialization failed", error));
 
 export { init, register, get, unregister, send, on, off };
 export default serviceWorker;
