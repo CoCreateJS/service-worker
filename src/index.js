@@ -77,22 +77,21 @@ if (typeof window !== "undefined" && "serviceWorker" in navigator) {
 		if ((!message?._serviceWorkerTarget && !message?._serviceWorkerGet && !message?._serviceWorkerUnregister) || !event.ports?.[0]) return;
 		void (async () => {
 			try {
-				if (message._serviceWorkerGet || message._serviceWorkerUnregister) {
-					const name = message._serviceWorkerGet || message._serviceWorkerUnregister;
-					const registration = await get(name);
-					if (message._serviceWorkerUnregister) {
-						event.ports[0].postMessage({ responseTo: message.requestId, result: registration ? await registration.unregister() : false });
-						return;
-					}
+				let result;
+				if (message._serviceWorkerUnregister) {
+					result = await unregister(message._serviceWorkerUnregister);
+				} else if (message._serviceWorkerGet) {
+					const registration = await get(message._serviceWorkerGet);
 					const worker = registration?.active || registration?.waiting || registration?.installing;
-					event.ports[0].postMessage({ responseTo: message.requestId, result: registration ? { scope: registration.scope, active: registration.active ? { scriptURL: registration.active.scriptURL, state: registration.active.state } : null, worker: worker ? { scriptURL: worker.scriptURL, state: worker.state } : null } : null });
-					return;
+					result = registration ? {
+						scope: registration.scope,
+						active: registration.active ? { scriptURL: registration.active.scriptURL, state: registration.active.state } : null,
+						worker: worker ? { scriptURL: worker.scriptURL, state: worker.state } : null
+					} : null;
+				} else {
+					const { _serviceWorkerTarget, ...forwarded } = message;
+					result = await send(_serviceWorkerTarget, forwarded);
 				}
-				const registration = await get(message._serviceWorkerTarget);
-				const worker = registration?.active;
-				if (!worker) throw new Error(`No active worker for "${message._serviceWorkerTarget}"`);
-				const { _serviceWorkerTarget, ...forwarded } = message;
-				const result = await request(worker, forwarded);
 				event.ports[0].postMessage({ responseTo: message.requestId, result });
 			} catch (error) { event.ports[0].postMessage({ responseTo: message.requestId, error: { message: error.message } }); }
 		})();
