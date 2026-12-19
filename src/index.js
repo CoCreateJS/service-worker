@@ -14,7 +14,7 @@ function normalize(config) {
 	if (scope !== undefined && scope !== expectedScope) throw new TypeError(`Service worker "${name}" must use scope "${expectedScope}"`);
 	if (type !== undefined && type !== "classic" && type !== "module") throw new TypeError("Service worker type must be classic or module");
 	if (updateViaCache !== undefined && !["all", "imports", "none"].includes(updateViaCache)) throw new TypeError("updateViaCache must be all, imports, or none");
-	const options = { scope: expectedScope, ...(type ? { type } : {}), ...(updateViaCache ? { updateViaCache } : {}) };
+	const options = { scope: expectedScope, type: type || "classic", updateViaCache: updateViaCache || "imports" };
 	return { name, path: url.href, scope: expectedScope, options };
 }
 
@@ -33,19 +33,23 @@ async function get(name) {
 async function register(config) {
 	if (!validateContext() || window.top !== window.self) return null;
 	const descriptor = normalize(config);
-	if (pendingRegistrations.has(descriptor.name)) return pendingRegistrations.get(descriptor.name);
+	const key = JSON.stringify([descriptor.path, descriptor.options]);
+	const pending = pendingRegistrations.get(descriptor.name);
+	if (pending) {
+		if (pending.key !== key) throw new Error(`Conflicting pending service worker registration for "${descriptor.name}"`);
+		return pending.task;
+	}
 	const task = (async () => {
 		const existing = await get(descriptor.name);
-		if (existing) {
+		if (existing && descriptor.name !== "application") {
 			const workers = [existing.active, existing.waiting, existing.installing].filter(Boolean);
-			if (workers.some(worker => worker.scriptURL === descriptor.path)) return existing;
-			if (workers.length && descriptor.name !== "application") {
+			if (workers.length && !workers.some(worker => worker.scriptURL === descriptor.path)) {
 				throw new Error(`A different service worker already owns scope ${descriptor.scope}`);
 			}
 		}
 		return navigator.serviceWorker.register(descriptor.path, descriptor.options);
 	})().finally(() => pendingRegistrations.delete(descriptor.name));
-	pendingRegistrations.set(descriptor.name, task);
+	pendingRegistrations.set(descriptor.name, { key, task });
 	return task;
 }
 
