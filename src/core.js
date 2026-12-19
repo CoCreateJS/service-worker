@@ -78,4 +78,10 @@ function request(target, message, { timeout = 10000, transfer = true } = {}) {
 	});
 }
 
-export { dispatch, listen, on, off, request };
+function scopeFor(name) {
+	if (name === "application") return "/";
+	if (typeof name !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(name)) throw new TypeError("Service worker name must be a logical identifier");
+	return `/${name}/`;
+}
+
+export { dispatch, listen, on, off, request, scopeFor };
