@@ -1,20 +1,30 @@
 import { listen, on, off, request, scopeFor } from "./core.js";
 
+async function getRoutingClient() {
+	const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+	if (!clients.length) return null;
+	try {
+		return await Promise.any(clients.map(async client => {
+			if (await request(client, { _serviceWorkerProbe: true }, { timeout: 1000 }) !== true) throw new Error("Client cannot route service worker requests");
+			return client;
+		}));
+	} catch {
+		return null;
+	}
+}
+
 async function get(name) {
 	const expectedScope = new URL(scopeFor(name), self.location.origin).href;
 	if (self.registration.scope === expectedScope) return self.registration;
-	const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-	if (!clients.length) return null;
-	return request(clients[0], { _serviceWorkerGet: name });
+	const client = await getRoutingClient();
+	return client ? request(client, { _serviceWorkerGet: name }) : null;
 }
 
 async function unregister(name) {
-	const registration = await get(name);
-	if (!registration) return false;
-	if (registration === self.registration) return registration.unregister();
-	const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-	if (!clients.length) return false;
-	return request(clients[0], { _serviceWorkerUnregister: name });
+	const expectedScope = new URL(scopeFor(name), self.location.origin).href;
+	if (self.registration.scope === expectedScope) return self.registration.unregister();
+	const client = await getRoutingClient();
+	return client ? request(client, { _serviceWorkerUnregister: name }) : false;
 }
 
 async function sendToClient(clientId, message, options) {
@@ -25,9 +35,9 @@ async function sendToClient(clientId, message, options) {
 
 async function sendToWorker(name, message, options) {
 	const scope = scopeFor(name);
-	const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-	if (!clients.length) throw new Error("No browser client is available to route a service worker request");
-	return request(clients[0], { ...message, _serviceWorkerTarget: name, _serviceWorkerScope: scope }, options);
+	const client = await getRoutingClient();
+	if (!client) throw new Error("No browser client is available to route a service worker request");
+	return request(client, { ...message, _serviceWorkerTarget: name, _serviceWorkerScope: scope }, { ...options, transfer: true });
 }
 
 async function send(target, message, options) {
