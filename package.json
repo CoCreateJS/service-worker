@@ -36,9 +36,6 @@
   "devDependencies": {
     "@cocreate/webpack": "^3.0.2"
   },
-  "allowScripts": {
-    "@cocreate/webpack@1.9.0": true
-  },
   "exports": {
     ".": "./src/index.js",
     "./service-worker": "./src/service-worker.js",
