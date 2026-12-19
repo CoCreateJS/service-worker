@@ -1,12 +1,6 @@
-import { listen, on, off, request } from "./core.js";
+import { listen, on, off, request, scopeFor } from "./core.js";
 
 const pendingRegistrations = new Map();
-
-function scopeFor(name) {
-	if (name === "application") return "/";
-	if (typeof name !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(name)) throw new TypeError("Service worker name must be a logical identifier");
-	return `/${name}/`;
-}
 
 function normalize(config) {
 	if (!config || typeof config !== "object" || Array.isArray(config)) throw new TypeError("register() expects a configuration object");
