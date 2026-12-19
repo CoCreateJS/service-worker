@@ -1,10 +1,4 @@
-import { listen, on, off, request } from "./core.js";
-
-function scopeFor(name) {
-	if (name === "application") return "/";
-	if (typeof name !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(name)) throw new TypeError("Service worker name must be a logical identifier");
-	return `/${name}/`;
-}
+import { listen, on, off, request, scopeFor } from "./core.js";
 
 async function get(name) {
 	const expectedScope = new URL(scopeFor(name), self.location.origin).href;
