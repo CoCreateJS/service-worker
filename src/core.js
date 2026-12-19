@@ -2,7 +2,7 @@ const listeners = new Map();
 const pending = new Map();
 let sequence = 0;
 
-function dispatch(message, source, ports = []) {
+function dispatch(message, source, ports = [], event) {
 	if (!message || typeof message !== "object") return false;
 	if (message._serviceWorkerTarget) return false;
 	if (message.responseTo && pending.has(message.responseTo)) {
@@ -31,11 +31,14 @@ function dispatch(message, source, ports = []) {
 				ports[0]?.close?.();
 			}
 		};
-		void run();
+		const task = run();
+		event?.waitUntil?.(task);
 		return true;
 	}
-	for (const handler of listeners.get(message?.execute || message?.action) || []) {
-		Promise.resolve().then(() => handler(message.object ?? message)).catch(() => {});
+	const handlers = listeners.get(message.execute || message.action) || [];
+	if (handlers.length) {
+		const task = Promise.all(handlers.map(handler => Promise.resolve().then(() => handler(message.object ?? message)).catch(() => {})));
+		event?.waitUntil?.(task);
 	}
 	return false;
 }
@@ -43,7 +46,7 @@ function dispatch(message, source, ports = []) {
 function listen(target) {
 	if (!target || typeof target.addEventListener !== "function" || target.__cocreateServiceWorkerListener) return;
 	target.__cocreateServiceWorkerListener = true;
-	target.addEventListener("message", event => dispatch(event.data, event.source, event.ports));
+	target.addEventListener("message", event => dispatch(event.data, event.source, event.ports, event));
 }
 
 function on(name, handler) {
